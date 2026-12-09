@@ -69,10 +69,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+renderer.shadowMap.enabled=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+root.appendChild(renderer.domElement);
 
-let roomMap='warehouse',phase='lobby',role='',timer=0,ws=null,myId=null,isHost=false,playerState=[],roomCode='';
+let roomMap='warehouse',phase='lobby',role='',timer=0,ws=null,myId=null,isHost=false,playerState=[];
 let yaw=0,pitch=.24,keys={},lastSend=0,lastFrame=0,obstacles=[],avatars=new Map(),worldObjects=[];
 let spectator=false,spectatorTarget=null,spectatorIndex=0,musicOn=false,sfxOn=true,audioCtx=null,musicTimer=null;
 const $=id=>document.getElementById(id);
@@ -127,7 +131,7 @@ function buildMap(name){
  };
  const c=configs[name]||configs.warehouse;
  scene.background=new THREE.Color(c.bg);scene.fog=new THREE.Fog(c.fog,24,72);
- scene.add(new THREE.HemisphereLight(name==='haunted'?0x9b83cc:0xb8dfff,0x171a27,name==='haunted'?1.15:1.7));
+ addObj(new THREE.HemisphereLight(name==='haunted'?0x9b83cc:0xb8dfff,0x171a27,name==='haunted'?1.35:1.9));
  const sun=new THREE.DirectionalLight(name==='haunted'?0x9c85c8:0xd4edff, name==='haunted'?1.1:2.2);sun.position.set(-12,24,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);addObj(sun);
  const floor=addObj(new THREE.Mesh(new THREE.PlaneGeometry(80,80),mat(c.floor,.95)));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
  const grid=addObj(new THREE.GridHelper(80,40,c.light,0x304050));grid.position.y=.02;
@@ -264,7 +268,7 @@ function animate(t){
   const target=new THREE.Vector3(me.group.position.x,1.25,me.group.position.z);
   const behind=new THREE.Vector3(Math.sin(yaw)*6,3.1+pitch*2,Math.cos(yaw)*6);
   camera.position.lerp(target.clone().add(behind),.16);camera.lookAt(target);
-  if(t-lastSend>65){send({type:'move',x:me.group.position.x,z:me.group.position.z,yaw});lastSend=t}
+  if(t-lastSend>120){send({type:'move',x:me.group.position.x,z:me.group.position.z,yaw});lastSend=t}
  } else if(spectator&&spectatorTarget){
   const a=avatars.get(spectatorTarget.id);
   if(a){const target=new THREE.Vector3(a.group.position.x,1.4,a.group.position.z);const behind=new THREE.Vector3(Math.sin(a.group.rotation.y)*7,4,Math.cos(a.group.rotation.y)*7);camera.position.lerp(target.clone().add(behind),.08);camera.lookAt(target)}
