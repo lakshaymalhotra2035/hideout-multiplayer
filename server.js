@@ -34,7 +34,7 @@ function state(room) {
 }
 function newRoom() {
   let c; do { c=code(); } while (rooms.has(c));
-  const r={code:c, players:new Map(), phase:"lobby", timer:0, seekerId:null, interval:null, hostId:null, map:"warehouse"};
+  const r={code:c, players:new Map(), phase:"lobby", timer:0, seekerId:null, interval:null, hostId:null, map:"warehouse", lastPositionsBroadcast:0};
   rooms.set(c,r); return r;
 }
 function endRound(room, message) {
@@ -96,7 +96,11 @@ wss.on("connection", ws=>{
             }
           }
         }
-        broadcast(room,"positions",{players:publicPlayers(room)});
+        const now=Date.now();
+        if (now-room.lastPositionsBroadcast>=80) {
+          room.lastPositionsBroadcast=now;
+          broadcast(room,"positions",{players:publicPlayers(room)});
+        }
       }
     } else if (m.type==="restart" && player.id===room.hostId) {
       clearInterval(room.interval); room.interval=null;
