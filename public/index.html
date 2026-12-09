@@ -76,7 +76,7 @@ renderer.shadowMap.enabled=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
 
-let roomMap='warehouse',phase='lobby',role='',timer=0,ws=null,myId=null,isHost=false,playerState=[];
+let roomMap='warehouse',phase='lobby',role='',timer=0,ws=null,myId=null,isHost=false,playerState=[],roomCode='';
 let yaw=0,pitch=.24,keys={},lastSend=0,lastFrame=0,obstacles=[],avatars=new Map(),worldObjects=[];
 let spectator=false,spectatorTarget=null,spectatorIndex=0,musicOn=false,sfxOn=true,audioCtx=null,musicTimer=null;
 const $=id=>document.getElementById(id);
